@@ -143,8 +143,12 @@
         }@args:
         let
           cfg = config.services.mangy;
-          bun = pkgs.bun;
-          app = self.packages.${pkgs.system}.app;
+          system = pkgs.stdenv.hostPlatform.system;
+          # The bun this flake locks, not the host's. The app is installed with
+          # it under a frozen lockfile, so the services run on the same one
+          # whatever nixpkgs the host is on.
+          bun = nixpkgs.legacyPackages.${system}.bun;
+          app = self.packages.${system}.app;
           environmentFile = lib.mkIf (cfg.environmentFile != null) cfg.environmentFile;
         in
         {
